@@ -68,7 +68,7 @@ router.get("/:slug/products", async (req, res) => {
     const tenant = await prisma.tenant.findUnique({ where: { slug: req.params.slug } });
     if (!tenant) return res.status(404).json({ error: "Tenant nao encontrado" });
 
-    const where = { tenantId: tenant.id, active: true };
+    const where = { tenantId: tenant.id, active: true, availableInMenu: true };
     if (req.query.categoryId) where.categoryId = String(req.query.categoryId);
 
     const products = await prisma.product.findMany({
@@ -92,7 +92,7 @@ router.get("/:slug/products/:id", async (req, res) => {
     if (!tenant) return res.status(404).json({ error: "Tenant nao encontrado" });
 
     const product = await prisma.product.findFirst({
-      where: { id: req.params.id, tenantId: tenant.id },
+      where: { id: req.params.id, tenantId: tenant.id, active: true, availableInMenu: true },
       include: {
         categoryRef: true,
         modifierGroups: { include: { options: true }, orderBy: { sort: "asc" } },

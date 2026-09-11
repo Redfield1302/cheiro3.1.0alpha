@@ -67,6 +67,13 @@ export const getProductRecipe = (id) => req(`/api/products/${id}/recipe`);
 export const saveProductRecipe = (id, body) => req(`/api/products/${id}/recipe`, { method: "PUT", body: JSON.stringify(body) });
 
 export const listConversations = () => req("/api/conversations");
+export const listContacts = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+  return req(`/api/conversations/contacts${qs ? `?${qs}` : ""}`);
+};
+export const createContact = (body) => req("/api/conversations/contacts", { method: "POST", body: JSON.stringify(body) });
+export const updateContact = (id, body) => req(`/api/conversations/contacts/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteContact = (id) => req(`/api/conversations/contacts/${id}`, { method: "DELETE" });
 export const getConversation = (id) => req(`/api/conversations/${id}`);
 export const sendConversationMessage = (id, body) => req(`/api/conversations/${id}/messages`, { method: "POST", body: JSON.stringify(body) });
 
@@ -133,3 +140,13 @@ export const connectWhatsappSession = () => req("/api/whatsapp/session/connect",
 export const disconnectWhatsappSession = () => req("/api/whatsapp/session/disconnect", { method: "POST" });
 export const sendWhatsappTest = (body) =>
   req("/api/whatsapp/notify/test", { method: "POST", body: JSON.stringify(body) });
+
+export const listLabelPrinters = () => req("/api/labels/printers");
+export const createLabelPrinter = (body) => req("/api/labels/printers", { method: "POST", body: JSON.stringify(body) });
+export const updateLabelPrinter = (id, body) => req(`/api/labels/printers/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteLabelPrinter = (id) => req(`/api/labels/printers/${id}`, { method: "DELETE" });
+export const listLabelTemplates = () => req("/api/labels/templates");
+export const createLabelTemplate = (body) => req("/api/labels/templates", { method: "POST", body: JSON.stringify(body) });
+export const updateLabelTemplate = (id, body) => req(`/api/labels/templates/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const getLabelSettings = () => req("/api/labels/settings");
+export const saveLabelSettings = (body) => req("/api/labels/settings", { method: "PUT", body: JSON.stringify(body) });

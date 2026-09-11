@@ -1,16 +1,17 @@
-# Deploy em Produção
+# Deploy em Producao
 
-Este guia descreve um fluxo prático para publicar o monorepo (`api` + `front-pdr-erp` + `front-cardapio`) com Docker.
+Este guia publica `api`, `front-pdr-erp` e `front-cardapio` com Docker Compose.
 
-## 1. Pré-requisitos
+## Pre-requisitos
 
-- Docker e Docker Compose instalados no servidor.
-- Domínio configurado (ex.: `api.seudominio.com`, `erp.seudominio.com`, `menu.seudominio.com`).
-- Banco PostgreSQL de produção (gerenciado ou container dedicado).
+- Docker e Docker Compose.
+- Banco PostgreSQL.
+- Dominios para API, ERP e cardapio.
+- Rede Traefik externa, quando usar as labels do compose.
 
-## 2. Variáveis de ambiente (API)
+## Variaveis da API
 
-Crie `api/.env` no servidor com valores reais:
+Crie `api/.env` no servidor:
 
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DB_NAME?schema=public
@@ -19,35 +20,9 @@ PORT=3000
 NODE_ENV=production
 ```
 
-Observação:
-- Com `NODE_ENV=production`, o `ensureSeed` **não** executa.
+Com `NODE_ENV=production`, o seed automatico nao roda.
 
-## 3. Build e subida (profile prod)
-
-Na raiz do projeto:
-
-```bash
-docker compose --profile prod up -d --build
-```
-
-Serviços esperados:
-- API: exposta via Traefik (`API_DOMAIN`)
-- ERP: exposta via Traefik (`ERP_DOMAIN`)
-- Cardápio: exposto via Traefik (`MENU_DOMAIN`)
-
-## 4. Migrações do banco
-
-Após subir a API, aplique migrações:
-
-```bash
-docker compose --profile prod exec api npx prisma migrate deploy
-```
-
-## 5. Deploy com EasyPanel + Traefik
-
-O `docker-compose.yml` já foi adaptado para Traefik com labels nos serviços de produção (`api`, `erp`, `cardapio`).
-
-Variáveis obrigatórias para roteamento:
+## Variaveis de Roteamento
 
 ```env
 API_DOMAIN=api.seudominio.com
@@ -55,44 +30,42 @@ ERP_DOMAIN=erp.seudominio.com
 MENU_DOMAIN=menu.seudominio.com
 ```
 
-Requisitos:
-- A rede externa `traefik-public` deve existir no host.
-- O Traefik deve estar conectado nessa rede.
-- EntryPoint HTTPS em `websecure`.
+## Rede Traefik
 
-Criar rede (uma vez):
+Criar uma vez no host:
 
 ```bash
 docker network create traefik-public
 ```
 
-Exemplo de deploy no EasyPanel:
+O Traefik deve estar conectado nessa rede e possuir entrypoint HTTPS `websecure`.
+
+## Build e Subida
 
 ```bash
 docker compose --profile prod up -d --build
 ```
 
-## 6. Reverse proxy e HTTPS (geral)
+Servicos esperados:
 
-Publique os serviços atrás de Nginx/Traefik/Caddy:
+- API via `API_DOMAIN`.
+- ERP via `ERP_DOMAIN`.
+- Cardapio via `MENU_DOMAIN`.
 
-- `api.seudominio.com` -> `localhost:3000`
-- `erp.seudominio.com` -> `localhost:8080`
-- `menu.seudominio.com` -> `localhost:8081`
+## Migracoes
 
-Ative TLS (Let's Encrypt) e headers de segurança.
+```bash
+docker compose --profile prod exec api npx prisma migrate deploy
+```
 
-## 7. Onboarding inicial (sem seed fixo)
+## Onboarding Inicial
 
-Com a aplicação no ar:
+1. Acesse o ERP em `/register`.
+2. Cadastre estabelecimento e usuario admin.
+3. Entre em `/login`.
+4. Configure estabelecimento, horarios, PIX e WhatsApp se necessario.
 
-- Acesse ERP em `/register`.
-- Cadastre o estabelecimento (tenant) e o usuário admin.
-- Faça login com o novo usuário.
-
-## 8. Operação e manutenção
-
-Comandos úteis:
+## Operacao
 
 ```bash
 docker compose --profile prod ps
@@ -101,7 +74,7 @@ docker compose --profile prod restart api
 docker compose --profile prod down
 ```
 
-Atualização de versão:
+Atualizacao:
 
 ```bash
 git pull
@@ -109,11 +82,12 @@ docker compose --profile prod up -d --build
 docker compose --profile prod exec api npx prisma migrate deploy
 ```
 
-## 9. Checklist de produção
+## Checklist
 
-- `NODE_ENV=production`
-- `JWT_SECRET` forte
-- Banco com backup automático
-- HTTPS ativo
-- Monitoramento de logs e saúde (`/health`)
-- Política de restore testada
+- `JWT_SECRET` forte.
+- Banco com backup automatico.
+- HTTPS ativo.
+- `/health` monitorado.
+- Plano de restore testado.
+- Node compatavel no pipeline de build.
+- `npm audit` revisado antes de producao.

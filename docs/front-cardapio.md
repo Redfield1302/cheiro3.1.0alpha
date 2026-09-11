@@ -1,41 +1,44 @@
-# Front-Cardapio (Publico)
+# Front-Cardapio
 
 App: `front-cardapio`
 
+Stack: React 19, Vite, React Router.
+
 ## Rotas
 
-- `/t/:slug` -> home do tenant
-- `/t/:slug/menu` -> vitrine de produtos
-- `/t/:slug/p/:id` -> detalhe/customizacao do produto
-- `/t/:slug/cart` -> carrinho + checkout
-- `/t/:slug/order/:id` -> acompanhamento de status do pedido
+- `/t/:slug`: home publica do tenant.
+- `/t/:slug/menu`: vitrine de produtos.
+- `/t/:slug/p/:id`: detalhe/customizacao do produto.
+- `/t/:slug/cart`: carrinho e checkout.
+- `/t/:slug/order/:id`: acompanhamento de pedido.
 
 ## Funcionalidades
 
-- Mobile-first.
-- Produtos e categorias vindos da mesma API do PDV.
-- Pizza fracionada com:
-  - selecao de tamanho
-  - limite de sabores por tamanho
-  - precificacao por regra (`MAIOR_SABOR` ou `PROPORCIONAL`)
-- Carrinho com CRUD:
-  - adicionar/remover quantidade
-  - remover linha
-  - limpar carrinho
-- Checkout com:
-  - dados do cliente (nome, telefone, endereco, referencia, observacoes)
-  - forma de pagamento
-  - chave PIX exibida quando pagamento = PIX
-  - taxa de entrega e taxa de cartao
-- Tela final de status com polling.
+- Layout mobile-first.
+- Produtos e categorias vindos da API publica.
+- Imagens do tenant e produtos via URL/base64.
+- Pizza fracionada:
+  - tamanho;
+  - limite de sabores;
+  - regra de preco por maior sabor ou proporcional.
+- Carrinho em storage local:
+  - adicionar item;
+  - alterar quantidade;
+  - remover linha;
+  - limpar carrinho.
+- Checkout:
+  - nome;
+  - telefone;
+  - endereco;
+  - referencia;
+  - observacoes;
+  - forma de pagamento;
+  - chave PIX quando forma = `PIX`;
+  - taxa de entrega;
+  - taxa de cartao.
+- Acompanhamento de pedido com polling.
 
-## Imagens
-
-- Logo do estabelecimento via `tenant.logoUrl`.
-- Foto de produto via `product.imageUrl`.
-- Suporte a URL e imagem local (base64 salva no campo).
-
-## API consumida
+## API Consumida
 
 - `GET /api/menu/:slug`
 - `GET /api/menu/:slug/categories`
@@ -44,7 +47,17 @@ App: `front-cardapio`
 - `POST /api/menu/:slug/orders`
 - `GET /api/menu/orders/:id`
 
-## Storage local
+## Storage Local
 
-- Carrinho salvo em `cg_cart`.
+- Carrinho: `cg_cart`.
+
+## Desenvolvimento
+
+```bash
+cd front-cardapio
+npm install
+npm run dev
+```
+
+Vite usa proxy para `VITE_API_PROXY_TARGET` ou `http://localhost:3000`.
 

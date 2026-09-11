@@ -61,16 +61,19 @@ router.post("/", auth, async (req, res) => {
     unit,
     cost,
     isPizza = false,
-    pizzaPricingRule = "MAIOR_SABOR"
+    pizzaPricingRule = "MAIOR_SABOR",
+    availableInMenu = true
   } = req.body || {};
 
   if (!name || price == null) return res.status(400).json({ error: "name e price sao obrigatorios" });
+  const parsedPrice = parsePriceNumber(price);
+  if (!Number.isFinite(parsedPrice)) return res.status(400).json({ error: "price invalido" });
 
   const product = await prisma.product.create({
     data: {
       tenantId,
       name,
-      price: Number(price),
+      price: parsedPrice,
       categoryId: categoryId || null,
       description: description || null,
       imageUrl: imageUrl || null,
@@ -78,8 +81,9 @@ router.post("/", auth, async (req, res) => {
       isPizza: Boolean(isPizza),
       pizzaPricingRule,
       unit: unit || null,
-      cost: cost == null ? null : Number(cost),
-      active: true
+      cost: cost == null ? null : parsePriceNumber(cost),
+      active: true,
+      availableInMenu: Boolean(availableInMenu)
     }
   });
   res.status(201).json(product);
@@ -99,7 +103,8 @@ router.patch("/:id", auth, async (req, res) => {
     cost,
     active,
     isPizza,
-    pizzaPricingRule
+    pizzaPricingRule,
+    availableInMenu
   } = req.body || {};
 
   const product = await prisma.product.findUnique({ where: { id: req.params.id } });
@@ -109,7 +114,7 @@ router.patch("/:id", auth, async (req, res) => {
     where: { id: product.id },
     data: {
       name: name != null ? name : product.name,
-      price: price != null ? Number(price) : product.price,
+      price: price != null ? parsePriceNumber(price) : product.price,
       categoryId: categoryId !== undefined ? categoryId : product.categoryId,
       description: description !== undefined ? description : product.description,
       imageUrl: imageUrl !== undefined ? imageUrl : product.imageUrl,
@@ -117,8 +122,9 @@ router.patch("/:id", auth, async (req, res) => {
       isPizza: isPizza != null ? Boolean(isPizza) : product.isPizza,
       pizzaPricingRule: pizzaPricingRule != null ? pizzaPricingRule : product.pizzaPricingRule,
       unit: unit !== undefined ? unit : product.unit,
-      cost: cost !== undefined ? (cost == null ? null : Number(cost)) : product.cost,
-      active: active != null ? Boolean(active) : product.active
+      cost: cost !== undefined ? (cost == null ? null : parsePriceNumber(cost)) : product.cost,
+      active: active != null ? Boolean(active) : product.active,
+      availableInMenu: availableInMenu != null ? Boolean(availableInMenu) : product.availableInMenu
     }
   });
 
