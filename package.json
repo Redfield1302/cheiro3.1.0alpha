@@ -1,12 +1,12 @@
 {
   "name": "cheio-gestor",
   "private": true,
-  "version": "6.0.0",
-  "workspaces": ["api", "front-erp-pdv", "front-cardapio"],
+  "version": "6.1.0",
+  "workspaces": ["api", "front-pdr-erp", "front-cardapio"],
   "scripts": {
     "i": "npm install",
     "dev:api": "npm -w api run dev",
-    "dev:erp": "npm -w front-erp-pdv run dev",
+    "dev:erp": "npm -w front-pdr-erp run dev",
     "dev:menu": "npm -w front-cardapio run dev"
   }
 }

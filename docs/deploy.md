@@ -1,13 +1,14 @@
 # Deploy
 
-Use este guia como índice rápido:
+Indice rapido:
 
-- Deploy produção (Docker + profiles): `docs/deploy-production.md`
-- Deploy com EasyPanel + Traefik: seção **"Deploy com EasyPanel + Traefik"** em `docs/deploy-production.md`
+- Producao Docker/Traefik: `docs/deploy-production.md`
+- Setup local: `docs/setup.md`
+- Revisao e riscos: `docs/code-review.md`
 
-## Variáveis de domínio (Traefik)
+## Variaveis de Dominio
 
-Defina no ambiente do EasyPanel:
+Defina no ambiente do host/EasyPanel:
 
 ```env
 API_DOMAIN=api.seudominio.com
@@ -15,8 +16,15 @@ ERP_DOMAIN=erp.seudominio.com
 MENU_DOMAIN=menu.seudominio.com
 ```
 
-## Subir stack
+## Subir Producao
 
 ```bash
 docker compose --profile prod up -d --build
+docker compose --profile prod exec api npx prisma migrate deploy
+```
+
+## Subir Desenvolvimento
+
+```bash
+docker compose --profile dev up --build
 ```

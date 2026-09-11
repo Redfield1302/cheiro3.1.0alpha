@@ -1,37 +1,70 @@
 # Banco (Prisma)
 
-Schema: `api/prisma/schema.prisma`
+Schema principal: `api/prisma/schema.prisma`
 
-## Entidades principais
+Provider: PostgreSQL.
 
-- Tenant: raiz de multi-tenant.
-- User: pertence a um tenant, usado no login do ERP/PDV.
-- ProductCategory / Product: catalogo. Product pode referenciar categoria normalizada.
-- ProductModifierGroup / ProductModifierOption: complementos e opcoes do cardapio.
-- Order / OrderItem / OrderItemModifier: pedidos e snapshots dos itens/modificadores.
-- Payment: pagamentos, PIX fake no fluxo do cardapio.
-- InventoryItem / InventoryMovement / RecipeItem: estoque e consumo.
-- CashRegister / CashMovement: abertura/fechamento e movimentacoes manuais.
-- Customer / Address: clientes e enderecos.
-- DeliveryPerson / Delivery: entrega.
-- Conversation / Message: atendimento/automacao.
+## Entidades
+
+- `Tenant`: raiz multi-tenant, configuracoes, horarios, midias e checkout.
+- `User`: usuario do ERP/PDV.
+- `Customer`: contato/cliente vinculado ao tenant.
+- `Address`: endereco de cliente e/ou pedido.
+- `ProductCategory`: categorias do catalogo.
+- `Product`: produto, pizza, imagem, preco e flags.
+- `ProductPizzaSize`: tamanho de pizza e limite de sabores.
+- `ProductPizzaFlavor`: sabor disponivel em um produto pizza.
+- `ProductPizzaFlavorPrice`: preco por sabor/tamanho.
+- `ProductModifierGroup`: grupo de adicionais/remocoes/sabores.
+- `ProductModifierOption`: opcao de modificador.
+- `Order`: pedido/carrinho.
+- `OrderItem`: snapshot de item vendido.
+- `OrderItemModifier`: snapshot de modificador vendido.
+- `OrderEvent`: historico de status/eventos.
+- `Payment`: pagamento do pedido.
+- `InventoryItem`: insumo/estoque.
+- `InventoryMovement`: entrada, saida ou ajuste.
+- `RecipeItem`: ficha tecnica de produto.
+- `CashRegister`: caixa aberto/fechado.
+- `CashMovement`: movimentos manuais de caixa.
+- `DeliveryPerson`: entregador por tenant.
+- `Delivery`: vinculo de entrega a pedido.
+- `Conversation`: conversa de atendimento.
+- `Message`: mensagens de atendimento.
+- `WhatsAppInstance`: configuracao e estado da instancia.
+- `WhatsAppWebhookEvent`: eventos recebidos do provedor.
+- `WhatsAppOutboundLog`: mensagens/notificacoes enviadas.
+- `LabelPrinter`: impressora exclusiva de etiquetas, com tipo de conexao, identificador, status e padrao.
+- `LabelTemplate`: modelo e dimensoes da etiqueta.
+- `LabelSettings`: configuracao padrao do tenant, impressora, modelo e copias.
+
+`Product.availableInMenu` controla a exibicao no cardapio digital sem desativar o produto no PDV.
 
 ## Enums
 
-- OrderStatus: OPEN, CONFIRMED, PREPARING, READY, DISPATCHED, DELIVERED, CANCELED
-- PaymentMethod: CASH, PIX, CREDIT, DEBIT, MEAL_VOUCHER
-- PaymentStatus: PENDING, PAID, CANCELED, REFUNDED
-- DeliveryStatus: PENDING, ASSIGNED, PICKED_UP, DELIVERED, CANCELED
-- InventoryMovementType: IN, OUT, ADJUSTMENT
-- CashMovementType: INCOME, EXPENSE, SUPPLY, WITHDRAW
-- MessageSender: CUSTOMER, BOT, HUMAN
-- ModifierGroupType: ADD, REMOVE, FLAVOR
+- `OrderStatus`: `OPEN`, `CONFIRMED`, `PREPARING`, `READY`, `DISPATCHED`, `DELIVERED`, `CANCELED`.
+- `PaymentMethod`: `CASH`, `PIX`, `CREDIT`, `DEBIT`, `MEAL_VOUCHER`.
+- `PaymentStatus`: `PENDING`, `PAID`, `CANCELED`, `REFUNDED`.
+- `DeliveryStatus`: `PENDING`, `ASSIGNED`, `PICKED_UP`, `DELIVERED`, `CANCELED`.
+- `InventoryMovementType`: `IN`, `OUT`, `ADJUSTMENT`.
+- `CashMovementType`: `INCOME`, `EXPENSE`, `SUPPLY`, `WITHDRAW`.
+- `MessageSender`: `CUSTOMER`, `BOT`, `HUMAN`.
+- `WhatsAppSessionStatus`: `DISCONNECTED`, `CONNECTING`, `QR_REQUIRED`, `CONNECTED`, `ERROR`.
+- `ModifierGroupType`: `ADD`, `REMOVE`, `FLAVOR`.
+- `PizzaPricingRule`: `MAIOR_SABOR`, `PROPORCIONAL`.
 
-## State machine
+## Regras Importantes
 
-`api/src/core/orderStateMachine.js` valida transicoes e aplica estoque:
+- `Customer` tem unicidade por `tenantId + phone`.
+- `DeliveryPerson` tem unicidade por `tenantId + email`.
+- Pedido guarda snapshots de itens, precos e modificadores para preservar historico.
+- Baixa de estoque e estorno ficam centralizados em `orderStateMachine`.
+- Contatos com pedidos/conversas/logs WhatsApp nao devem ser apagados diretamente.
 
-- OPEN -> CONFIRMED: estoque OUT
-- Qualquer -> CANCELED: estorna pagamento e estoque IN
+## Migrations Relevantes
 
-Usado em `/api/pdv/checkout`.
+- `20260216193337_pizza_config`: configuracao de pizzas.
+- `20260303001000_delivery_person_tenant`: entregadores por tenant.
+- `20260422163000_whatsapp_integration`: tabelas WhatsApp.
+- `20260423130603_whatsappintegration`: ajustes de timestamps WhatsApp.
+- `20260910120000_label_module_and_menu_visibility`: Etiquetadora e disponibilidade no cardapio.

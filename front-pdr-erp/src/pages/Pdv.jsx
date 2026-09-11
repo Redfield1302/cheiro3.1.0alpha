@@ -53,6 +53,7 @@ export default function Pdv() {
   const [cashReceived, setCashReceived] = useState("");
   const [billingSubmitting, setBillingSubmitting] = useState(false);
   const [tenantCheckout, setTenantCheckout] = useState({ pixKey: "", deliveryFee: 0, cardFeePercent: 0 });
+  const [printOrder, setPrintOrder] = useState(null);
 
   const subtotal = Number(cart?.subtotal || 0);
   const total = Number(cart?.total || 0);
@@ -108,6 +109,15 @@ export default function Pdv() {
   useEffect(() => {
     if (productModalOpen && searchRef.current) searchRef.current.focus();
   }, [productModalOpen, mode]);
+
+  useEffect(() => {
+    const clearPrintOrder = () => {
+      setPrintOrder(null);
+      document.body.classList.remove("ticket-printing");
+    };
+    window.addEventListener("afterprint", clearPrintOrder);
+    return () => window.removeEventListener("afterprint", clearPrintOrder);
+  }, []);
 
   const filtered = products.filter((p) => {
     const byCat = catId === "ALL" ? true : p.categoryId === catId;
@@ -219,6 +229,41 @@ export default function Pdv() {
     setBillingOpen(true);
   }
 
+  function buildPrintOrder(extra = {}) {
+    return {
+      orderId: extra.orderId || cartId,
+      printedAt: new Date().toISOString(),
+      customerName,
+      customerPhone,
+      customerAddress,
+      customerReference,
+      customerNotes,
+      comanda,
+      deliveryPerson,
+      pay,
+      pixKey: tenantCheckout.pixKey,
+      subtotal,
+      deliveryFee,
+      cardFeeAmount,
+      total: totalWithFees || total || 0,
+      items: (cart?.items || []).map((it) => ({
+        ...it,
+        modifiers: it.modifiers || []
+      }))
+    };
+  }
+
+  function printCurrentOrder() {
+    if (!cart?.items?.length) return;
+    openPrintDialog(buildPrintOrder());
+  }
+
+  function openPrintDialog(order) {
+    setPrintOrder(order);
+    document.body.classList.add("ticket-printing");
+    setTimeout(() => window.print(), 120);
+  }
+
   async function finalizeSale() {
     try {
       setBillingSubmitting(true);
@@ -243,6 +288,7 @@ export default function Pdv() {
         deliveryFee,
         cardFeeAmount
       });
+      openPrintDialog(buildPrintOrder({ orderId: closed.id }));
       saveHistory({
         id: closed.id,
         total: closed.total,
@@ -252,7 +298,6 @@ export default function Pdv() {
       });
       setBillingOpen(false);
       setProductModalOpen(false);
-      setTimeout(() => window.print(), 120);
       setCart(null);
       setCartId("");
       setMode("");
@@ -410,6 +455,7 @@ export default function Pdv() {
                     <div>{moneyPlain(it.unitPrice)}</div>
                     <div>{moneyPlain(it.totalPrice)}</div>
                   </div>
+                  <button className="btn" onClick={() => removeItem(cartId, it.id).then(refresh).catch((e) => setErr(e.message))}>Excluir item</button>
                   {(it.modifiers || []).map((m) => (
                     <div key={`${it.id}-${m.id || `${m.groupName}-${m.name}`}`} className="print-modifier-line">
                       + {m.name}
@@ -425,7 +471,7 @@ export default function Pdv() {
             </div>
 
             <div className="pdv-modal-summary-actions">
-              <button className="btn" onClick={() => window.print()} disabled={!cart?.items?.length}>Imprimir</button>
+              <button className="btn" onClick={printCurrentOrder} disabled={!cart?.items?.length}>Imprimir</button>
               <button className="btn" onClick={() => toast.success("Comanda enviada para cozinha")} disabled={!cart?.items?.length}>enviar cozinha</button>
               <button className="btn btn-primary" onClick={openBilling} disabled={!cart?.items?.length}>Faturar</button>
             </div>
@@ -435,24 +481,24 @@ export default function Pdv() {
 
       <section className="print-ticket print-only">
         <div className="print-ticket-title">SIMPLES CONFERENCIA DA CONTA</div>
-        <div className="print-center">{new Date().toLocaleString()}</div>
+        <div className="print-center">{new Date(printOrder?.printedAt || Date.now()).toLocaleString()}</div>
         <div className="print-center">*** NAO E DOCUMENTO FISCAL ***</div>
         <hr />
-        <div>{customerName || "Nao informado"}</div>
-        <div>{customerPhone || "-"}</div>
-        <div>{customerAddress || "-"}</div>
-        <div>{customerReference || "-"}</div>
-        <div>{customerNotes || "-"}</div>
-        <div>Comanda: {comanda || "-"}</div>
-        <div>Entregador: {deliveryPerson || "-"}</div>
-        <div className="print-center">(Pedido N.: {cartId ? cartId.slice(0, 8) : "--"})</div>
+        <div>{printOrder?.customerName || customerName || "Nao informado"}</div>
+        <div>{printOrder?.customerPhone || customerPhone || "-"}</div>
+        <div>{printOrder?.customerAddress || customerAddress || "-"}</div>
+        <div>{printOrder?.customerReference || customerReference || "-"}</div>
+        <div>{printOrder?.customerNotes || customerNotes || "-"}</div>
+        <div>Comanda: {printOrder?.comanda || comanda || "-"}</div>
+        <div>Entregador: {printOrder?.deliveryPerson || deliveryPerson || "-"}</div>
+        <div className="print-center">(Pedido N.: {(printOrder?.orderId || cartId) ? String(printOrder?.orderId || cartId).slice(0, 8) : "--"})</div>
         <hr />
         <div className="print-head">
           <div>ITEM</div>
           <div>V.Unit</div>
           <div>Total</div>
         </div>
-        {(cart?.items || []).map((it) => (
+        {(printOrder?.items || cart?.items || []).map((it) => (
           <div key={it.id}>
             <div className="print-line-3">
               <div>{it.quantity} {it.name}</div>
@@ -470,14 +516,14 @@ export default function Pdv() {
           </div>
         ))}
         <hr />
-        <div className="print-line"><b>TOTAL:</b><b>{moneyPlain(subtotal || 0)}</b></div>
-        <div className="print-line"><b>+ ENTREGA:</b><b>{moneyPlain(deliveryFee || 0)}</b></div>
-        <div className="print-line"><b>+ TAXA CARTAO:</b><b>{moneyPlain(cardFeeAmount || 0)}</b></div>
-        <div className="print-line"><b>= TOTAL A PAGAR:</b><b>{moneyPlain(totalWithFees || total || 0)}</b></div>
-        <div className="print-line"><b>PAGAMENTO:</b><b>{pay}</b></div>
-        {pay === "PIX" && tenantCheckout.pixKey ? <div className="print-line"><b>CHAVE PIX:</b><b>{tenantCheckout.pixKey}</b></div> : null}
+        <div className="print-line"><b>TOTAL:</b><b>{moneyPlain(printOrder?.subtotal ?? subtotal ?? 0)}</b></div>
+        <div className="print-line"><b>+ ENTREGA:</b><b>{moneyPlain(printOrder?.deliveryFee ?? deliveryFee ?? 0)}</b></div>
+        <div className="print-line"><b>+ TAXA CARTAO:</b><b>{moneyPlain(printOrder?.cardFeeAmount ?? cardFeeAmount ?? 0)}</b></div>
+        <div className="print-line"><b>= TOTAL A PAGAR:</b><b>{moneyPlain(printOrder?.total ?? totalWithFees ?? total ?? 0)}</b></div>
+        <div className="print-line"><b>PAGAMENTO:</b><b>{printOrder?.pay || pay}</b></div>
+        {(printOrder?.pay || pay) === "PIX" && (printOrder?.pixKey || tenantCheckout.pixKey) ? <div className="print-line"><b>CHAVE PIX:</b><b>{printOrder?.pixKey || tenantCheckout.pixKey}</b></div> : null}
         <hr />
-        <div>Usuario: {customerName || "operador"}</div>
+        <div>Usuario: {printOrder?.customerName || customerName || "operador"}</div>
       </section>
 
       <Modal open={pizzaOpen} title={`Montar pizza - ${pizzaProduct?.name || ""}`} onClose={() => setPizzaOpen(false)}>

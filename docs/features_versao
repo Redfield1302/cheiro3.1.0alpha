@@ -1,0 +1,629 @@
+# Plano de Implementação - Módulo de Etiquetadora
+
+## Objetivo
+
+Implementar um módulo de **Etiquetadora** independente das impressoras de comandas, permitindo configurar impressoras específicas para impressão de etiquetas de alimentos preparados.
+
+---
+
+## Escopo
+
+### 1. Menu
+
+Criar um novo menu:
+
+Etiquetadora
+
+Com as seguintes opções:
+
+- Impressoras
+- Modelos de Etiqueta
+- Configurações (opcional para futuras expansões)
+
+---
+
+### 2. Cadastro de Impressoras
+
+Criar um cadastro exclusivo para impressoras de etiquetas.
+
+Campos mínimos:
+
+- Nome
+- Tipo de conexão (USB, Rede, Bluetooth, etc.)
+- Identificador da impressora
+- Impressora padrão (Sim/Não)
+- Status (Ativa/Inativa)
+
+Observações:
+
+- Não reutilizar as configurações das impressoras de comandas.
+- Este cadastro será utilizado apenas pelo módulo de Etiquetadora.
+
+---
+
+### 3. Configuração
+
+Permitir definir:
+
+- Impressora padrão
+- Modelo de etiqueta padrão
+- Quantidade padrão de cópias (opcional)
+
+---
+
+### 4. Fluxo de Impressão
+
+Ao solicitar uma impressão de etiqueta:
+
+1. Carregar a impressora padrão do módulo.
+2. Gerar o layout da etiqueta.
+3. Enviar a impressão para a impressora configurada.
+
+Caso não exista impressora configurada:
+
+- Exibir mensagem informando que é necessário configurar uma impressora antes de imprimir.
+
+---
+
+### 5. Arquitetura
+
+Separar completamente o módulo de Etiquetadora do módulo de Comandas.
+
+Cada módulo deve possuir:
+
+- Configurações próprias
+- Impressoras próprias
+- Templates próprios
+- Fluxo de impressão próprio
+
+Isso evita acoplamento e facilita futuras evoluções.
+
+---
+
+## Futuras Implementações
+
+- Suporte a múltiplas impressoras.
+- Seleção da impressora durante a impressão.
+- Diferentes tamanhos de etiquetas.
+- Templates personalizados.
+- Impressão por setor.
+- QR Code e Código de Barras.
+- Reimpressão de etiquetas.
+- Histórico de impressões.
+
+# Plano de Desenvolvimento - Plataforma Web de Gestão Financeira e Custos
+
+## Objetivo
+
+Criar uma plataforma web que unifique:
+
+- Controle Financeiro
+- Ficha Técnica
+- Formação de Preços
+- CMV
+- DRE
+- Indicadores Gerenciais
+
+A plataforma deverá funcionar como um módulo complementar ao software já utilizado pela empresa, suprindo funcionalidades inexistentes relacionadas a custos, precificação e gestão financeira.
+
+---
+
+# Objetivos do Projeto
+
+## Objetivo Geral
+
+Desenvolver um sistema web capaz de substituir as planilhas em Excel por uma plataforma integrada, automatizando cálculos, relatórios e indicadores.
+
+## Objetivos Específicos
+
+- Eliminar controles manuais.
+- Centralizar informações.
+- Automatizar cálculos de CMV.
+- Automatizar formação de preços.
+- Gerar DRE automaticamente.
+- Disponibilizar dashboards em tempo real.
+- Permitir múltiplos usuários.
+- Integrar futuramente com ERP ou sistema existente.
+
+---
+
+# Escopo
+
+## Módulo 1 - Cadastros
+
+### Empresas
+
+- Dados cadastrais
+- Filiais
+
+### Usuários
+
+- Administrador
+- Financeiro
+- Compras
+- Produção
+- Gerente
+
+### Permissões
+
+Controle por perfil.
+
+---
+
+## Módulo 2 - Produtos
+
+Cadastro de:
+
+- Produto acabado
+- Matéria-prima
+- Insumos
+- Embalagens
+
+Campos:
+
+- Código
+- Descrição
+- Categoria
+- Unidade
+- Fornecedor
+- Custo atual
+- Estoque mínimo
+- Estoque máximo
+
+---
+
+## Módulo 3 - Ficha Técnica
+
+Cada produto poderá possuir:
+
+Ingredientes
+
+Quantidade
+
+Unidade
+
+Perdas
+
+Rendimento
+
+Tempo de produção
+
+Mão de obra
+
+Custo indireto
+
+O sistema calculará automaticamente:
+
+- custo da receita
+- custo unitário
+- rendimento
+- custo por porção
+
+---
+
+## Módulo 4 - Compras
+
+Cadastro de compras.
+
+Histórico de preços.
+
+Atualização automática dos custos.
+
+Curva de evolução dos preços.
+
+Fornecedor.
+
+Lote.
+
+Validade.
+
+---
+
+## Módulo 5 - CMV
+
+Cálculo automático.
+
+Entradas
+
+Saídas
+
+Estoque Inicial
+
+Estoque Final
+
+Compras
+
+Perdas
+
+Transferências
+
+Indicadores:
+
+CMV %
+
+CMV por categoria
+
+CMV por produto
+
+CMV por período
+
+---
+
+## Módulo 6 - Formação de Preço
+
+Cálculo automático utilizando:
+
+Custo da ficha técnica
+
+Despesas Fixas
+
+Despesas Variáveis
+
+Impostos
+
+Comissões
+
+Taxas de aplicativos
+
+Margem de lucro
+
+Markup
+
+Preço sugerido
+
+Preço mínimo
+
+Preço ideal
+
+Lucro líquido
+
+Margem %
+
+---
+
+## Módulo 7 - Financeiro
+
+Contas a pagar
+
+Contas a receber
+
+Fluxo de caixa
+
+Centro de custos
+
+Plano de contas
+
+Conciliação
+
+Lançamentos recorrentes
+
+---
+
+## Módulo 8 - DRE
+
+Receita Bruta
+
+(-) Impostos
+
+Receita Líquida
+
+(-) CMV
+
+Lucro Bruto
+
+Despesas Operacionais
+
+EBITDA
+
+Lucro Operacional
+
+Lucro Líquido
+
+Filtros:
+
+Período
+
+Empresa
+
+Categoria
+
+Centro de custo
+
+---
+
+## Módulo 9 - Dashboards
+
+Indicadores em tempo real.
+
+Receita
+
+Lucro
+
+CMV
+
+Margem
+
+Produtos mais lucrativos
+
+Produtos menos lucrativos
+
+Despesas
+
+Fluxo de caixa
+
+Ticket médio
+
+Rentabilidade
+
+---
+
+## Módulo 10 - Relatórios
+
+Financeiro
+
+CMV
+
+DRE
+
+Ficha Técnica
+
+Compras
+
+Custos
+
+Precificação
+
+Fluxo de Caixa
+
+Exportação:
+
+PDF
+
+Excel
+
+CSV
+
+---
+
+# Arquitetura
+
+Frontend
+
+- React
+- Next.js
+- Tailwind CSS
+- Shadcn UI
+
+Backend
+
+- Node.js
+- NestJS
+
+Banco
+
+PostgreSQL
+
+ORM
+
+Prisma
+
+Autenticação
+
+JWT
+
+Hospedagem
+
+Frontend:
+Vercel
+
+Backend:
+Railway ou VPS
+
+Banco:
+Supabase PostgreSQL
+
+Storage
+
+Supabase Storage
+
+---
+
+# Estrutura Inicial do Banco
+
+Empresas
+
+Usuários
+
+Produtos
+
+Categorias
+
+Ingredientes
+
+Fichas Técnicas
+
+Compras
+
+Fornecedores
+
+Movimentações
+
+Estoque
+
+Financeiro
+
+Contas
+
+PlanoContas
+
+CentrosCusto
+
+Receitas
+
+Despesas
+
+DRE
+
+CMV
+
+Relatórios
+
+Logs
+
+---
+
+# Integrações Futuras
+
+API do ERP
+
+API Bancária
+
+PIX
+
+WhatsApp
+
+NFe
+
+SAT
+
+Marketplace
+
+iFood
+
+Delivery
+
+Power BI
+
+---
+
+# Segurança
+
+Login
+
+JWT
+
+Criptografia
+
+Backups automáticos
+
+Controle de acesso
+
+Logs
+
+Auditoria
+
+LGPD
+
+---
+
+# Roadmap
+
+## Fase 1
+
+Estrutura do sistema
+
+Login
+
+Usuários
+
+Empresas
+
+Produtos
+
+Categorias
+
+---
+
+## Fase 2
+
+Ficha Técnica
+
+Custos
+
+Ingredientes
+
+Compras
+
+Atualização de custos
+
+---
+
+## Fase 3
+
+CMV
+
+Formação de preços
+
+Margem
+
+Markup
+
+---
+
+## Fase 4
+
+Financeiro
+
+Fluxo de caixa
+
+Contas
+
+Centro de custos
+
+---
+
+## Fase 5
+
+DRE
+
+Dashboards
+
+Relatórios
+
+KPIs
+
+---
+
+## Fase 6
+
+Integrações
+
+ERP
+
+NFe
+
+API Bancária
+
+Aplicativos Delivery
+
+---
+
+# Diferenciais
+
+- Atualização automática dos custos
+- CMV em tempo real
+- Formação de preços inteligente
+- DRE automática
+- Dashboard executivo
+- Controle financeiro completo
+- Gestão de múltiplas empresas
+- Multiusuário
+- API para integração
+- Plataforma 100% web
+- Responsiva para celular
+
+
+# modulo pdv observações
+ - cadastro de produto sem descrição dos ingredientes
+ - erro name e price ao cadastrar devido diferenciação de ponto e virgula
+ - erro de impressão da comanda ao finalizar - a comanda não é capturada 
+ - produtos balcão visivel no cardapio digital. produtos que não devem aparecer no cardapio digital- rer uma opção de deixar disponivel ou não no cardapio digital .
+ em pdv ajustar css;
+ em pdv no momento da venda a venda rapida não deve ser enviada para o kanban da cozinha. 
+ em pdv hoje não é possivel excluir iten da nota; verificar opção delete no pdv 
+
+ 
+# landing page da empresa vendedora 
+    desenvolver uma landpagem da aplicação que hoje não tem. 
+    criar um sistema de recuperação de senha 
+    

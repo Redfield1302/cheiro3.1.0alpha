@@ -23,7 +23,8 @@ router.get("/orders", auth, async (req, res) => {
     const orders = await prisma.order.findMany({
       where: {
         tenantId,
-        status: { in: statuses }
+        status: { in: statuses },
+        source: { not: "RAPIDA" }
       },
       orderBy: [{ createdAt: "asc" }],
       include: {

@@ -17,6 +17,7 @@ const conversationsRoutes = require("./http/routes/conversationsRoutes");
 const kitchenRoutes = require("./http/routes/kitchenRoutes");
 const deliveryRoutes = require("./http/routes/deliveryRoutes");
 const whatsappRoutes = require("./http/routes/whatsappRoutes");
+const labelRoutes = require("./http/routes/labelRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -41,6 +42,7 @@ app.use("/api/conversations", conversationsRoutes);
 app.use("/api/kitchen", kitchenRoutes);
 app.use("/api/delivery", deliveryRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
+app.use("/api/labels", labelRoutes);
 
 app.use((err, req, res, next) => {
   if (err?.type === "entity.too.large") {
@@ -64,7 +66,7 @@ async function start() {
   const HOST = process.env.HOST || "0.0.0.0";
 
   const server = app.listen(PORT, HOST, () => {
-    console.log(`API v6.0.0 rodando em http://${HOST}:${PORT}`);
+    console.log(`API v6.1.0 rodando em http://${HOST}:${PORT}`);
   });
 
   server.on("error", (err) => {

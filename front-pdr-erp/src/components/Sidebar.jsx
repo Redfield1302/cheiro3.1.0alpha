@@ -9,7 +9,8 @@ const items = [
   { to: "/categories", label: "Categorias", icon: "📂" },
   { to: "/orders", label: "Pedidos", icon: "📋" },
   { to: "/kitchen", label: "Cozinha", icon: "👨‍🍳" },
-  { to: "/conversations", label: "Atendimento", icon: "💬" }
+  { to: "/conversations", label: "Clientes/fornecedores", icon: "CF" },
+  { to: "/labels", label: "Etiquetadora", icon: "ET" }
 ];
 
 export default function Sidebar({ isOpen = false, onClose = () => {} }) {
@@ -39,7 +40,7 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }) {
           <span className="pdv-rail-label">Estabelecimento</span>
         </NavLink>
         <a className="pdv-rail-link" href="/t/minhapizzaria" target="_blank" rel="noreferrer">
-          <span className="pdv-rail-icon" aria-hidden="true">-></span>
+          <span className="pdv-rail-icon" aria-hidden="true">{"->"}</span>
           <span className="pdv-rail-label">Cardapio</span>
         </a>
       </div>

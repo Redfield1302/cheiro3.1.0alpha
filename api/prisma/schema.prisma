@@ -70,6 +70,13 @@ enum WhatsAppSessionStatus {
   ERROR
 }
 
+enum LabelConnectionType {
+  USB
+  NETWORK
+  BLUETOOTH
+  OTHER
+}
+
 // Para cardápio: complementos/sabores/remoções
 enum ModifierGroupType {
   ADD     // extras pagos (borda, adicional, bebida extra)
@@ -113,6 +120,9 @@ model Tenant {
   whatsappInstance      WhatsAppInstance?
   whatsappWebhookEvents WhatsAppWebhookEvent[]
   whatsappOutboundLogs  WhatsAppOutboundLog[]
+  labelPrinters LabelPrinter[]
+  labelTemplates LabelTemplate[]
+  labelSettings LabelSettings?
 
 }
 
@@ -220,6 +230,7 @@ model Product {
   pizzaPricingRule PizzaPricingRule @default(MAIOR_SABOR)
   imageUrl    String?
   active      Boolean @default(true)
+  availableInMenu Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -233,6 +244,49 @@ model Product {
 
   @@index([tenantId, active])
   @@index([tenantId, categoryId])
+}
+
+model LabelPrinter {
+  id String @id @default(uuid())
+  tenantId String
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  name String
+  connectionType LabelConnectionType
+  identifier String
+  isDefault Boolean @default(false)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  settings LabelSettings?
+  @@index([tenantId, active])
+}
+
+model LabelTemplate {
+  id String @id @default(uuid())
+  tenantId String
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  name String
+  widthMm Float @default(100)
+  heightMm Float @default(50)
+  content Json?
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  settings LabelSettings?
+  @@index([tenantId, active])
+}
+
+model LabelSettings {
+  id String @id @default(uuid())
+  tenantId String @unique
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  printerId String? @unique
+  printer LabelPrinter? @relation(fields: [printerId], references: [id])
+  templateId String? @unique
+  template LabelTemplate? @relation(fields: [templateId], references: [id])
+  defaultCopies Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ProductPizzaSize {

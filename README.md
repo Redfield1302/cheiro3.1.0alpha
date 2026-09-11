@@ -8,6 +8,7 @@
 - Front Cardapio: `docs/front-cardapio.md`
 - Front ERP/PDV: `docs/front-pdr-erp.md`
 - Deploy: `docs/deploy.md`
+- Revisao de codigo: `docs/code-review.md`
 - Changelog: `docs/changes.md`
 - Setup completo: `docs/setup.md`
 
@@ -57,3 +58,9 @@ docker compose --profile dev up --build
 
 - ERP (Vite): `http://localhost:5173`
 - Cardapio (Vite): `http://localhost:5174/t/minhapizzaria`
+
+## Observacoes
+
+- A pasta do ERP e `front-pdr-erp`.
+- O arquivo de exemplo da API e `api/.env.example`.
+- Node recomendado para o Vite atual: `22.12+` ou `20.19+`.

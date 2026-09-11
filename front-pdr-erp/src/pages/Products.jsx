@@ -85,6 +85,7 @@ export default function Products() {
   const [isPizza, setIsPizza] = useState(false);
   const [cost, setCost] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [availableInMenu, setAvailableInMenu] = useState(true);
 
   const [editingId, setEditingId] = useState(null);
   const [edit, setEdit] = useState({});
@@ -158,19 +159,21 @@ export default function Products() {
     if (!pName || price === "") return;
     await createProduct({
       name: pName,
-      price: Number(price),
+      price: parseDecimal(price),
       categoryId: categoryId || null,
       type,
       isPizza,
       pizzaPricingRule: "MAIOR_SABOR",
-      cost: cost === "" ? null : Number(cost),
-      imageUrl: imageUrl || null
+      cost: cost === "" ? null : parseDecimal(cost),
+      imageUrl: imageUrl || null,
+      availableInMenu
     });
     setPName("");
     setPrice("0");
     setCost("");
     setImageUrl("");
     setIsPizza(false);
+    setAvailableInMenu(true);
     refresh();
   }
 
@@ -184,7 +187,8 @@ export default function Products() {
       isPizza: Boolean(p.isPizza),
       cost: p.cost ?? "",
       imageUrl: p.imageUrl || "",
-      active: p.active
+      active: p.active,
+      availableInMenu: p.availableInMenu !== false
     });
   }
 
@@ -192,13 +196,14 @@ export default function Products() {
     try {
       await updateProduct(editingId, {
         name: edit.name,
-        price: Number(edit.price),
+        price: parseDecimal(edit.price),
         categoryId: edit.categoryId || null,
         type: edit.type,
         isPizza: Boolean(edit.isPizza),
         pizzaPricingRule: "MAIOR_SABOR",
-        cost: edit.cost === "" ? null : Number(edit.cost),
-        imageUrl: edit.imageUrl || null
+        cost: edit.cost === "" ? null : parseDecimal(edit.cost),
+        imageUrl: edit.imageUrl || null,
+        availableInMenu: edit.availableInMenu !== false
       });
       toast.success("Produto atualizado");
       setEditingId(null);
@@ -405,6 +410,7 @@ export default function Products() {
               <option value="RESELL">RESELL</option>
             </Select>
             <label className="inline"><input type="checkbox" checked={isPizza} onChange={(e) => setIsPizza(e.target.checked)} /> Produto pizza fracionada</label>
+            <label className="inline"><input type="checkbox" checked={availableInMenu} onChange={(e) => setAvailableInMenu(e.target.checked)} /> Disponivel no cardapio digital</label>
             <Input value={cost} onChange={(e) => setCost(e.target.value)} placeholder="custo (opcional)" />
             <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="foto (url)" />
             <input
@@ -446,6 +452,7 @@ export default function Products() {
                     <option value="RESELL">RESELL</option>
                   </Select>
                   <label className="inline"><input type="checkbox" checked={Boolean(edit.isPizza)} onChange={(e) => setEdit({ ...edit, isPizza: e.target.checked })} /> Produto pizza fracionada</label>
+                  <label className="inline"><input type="checkbox" checked={edit.availableInMenu !== false} onChange={(e) => setEdit({ ...edit, availableInMenu: e.target.checked })} /> Disponivel no cardapio digital</label>
                   <Input value={edit.cost} onChange={(e) => setEdit({ ...edit, cost: e.target.value })} placeholder="custo" />
                   <Input value={edit.imageUrl} onChange={(e) => setEdit({ ...edit, imageUrl: e.target.value })} placeholder="foto (url)" />
                   <input

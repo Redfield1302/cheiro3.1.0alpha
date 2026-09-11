@@ -50,7 +50,11 @@ function buildWebhookUrl(tenantId) {
   return `${base}/api/whatsapp/webhook/${tenantId}`;
 }
 
-router.get("/session", auth, async (req, res) => {
+router.get(["/", "/health"], (req, res) => {
+  return res.json({ ok: true, module: "whatsapp", status: "available" });
+});
+
+router.get(["/session", "/status"], auth, async (req, res) => {
   const instance = await prisma.whatsAppInstance.findUnique({
     where: { tenantId: req.user.tenantId },
     select: {
@@ -72,7 +76,7 @@ router.get("/session", auth, async (req, res) => {
   return res.json(instance || null);
 });
 
-router.get("/session/qr", auth, async (req, res) => {
+router.get(["/session/qr", "/qr"], auth, async (req, res) => {
   const instance = await prisma.whatsAppInstance.findUnique({
     where: { tenantId: req.user.tenantId },
     select: { status: true, qrCodeBase64: true, updatedAt: true }
@@ -82,7 +86,7 @@ router.get("/session/qr", auth, async (req, res) => {
   return res.json(instance);
 });
 
-router.post("/session/config", auth, async (req, res) => {
+router.post(["/session/config", "/config"], auth, async (req, res) => {
   if (!canManageWhatsApp(req.user)) return res.status(403).json({ error: "Sem permissao" });
 
   const {
@@ -140,7 +144,7 @@ router.post("/session/config", auth, async (req, res) => {
   });
 });
 
-router.post("/session/connect", auth, async (req, res) => {
+router.post(["/session/connect", "/connect"], auth, async (req, res) => {
   if (!canManageWhatsApp(req.user)) return res.status(403).json({ error: "Sem permissao" });
 
   const instance = await prisma.whatsAppInstance.findUnique({ where: { tenantId: req.user.tenantId } });
@@ -184,7 +188,7 @@ router.post("/session/connect", auth, async (req, res) => {
   }
 });
 
-router.post("/session/disconnect", auth, async (req, res) => {
+router.post(["/session/disconnect", "/disconnect"], auth, async (req, res) => {
   if (!canManageWhatsApp(req.user)) return res.status(403).json({ error: "Sem permissao" });
 
   const instance = await prisma.whatsAppInstance.findUnique({ where: { tenantId: req.user.tenantId } });
@@ -209,7 +213,7 @@ router.post("/session/disconnect", auth, async (req, res) => {
   return res.json(updated);
 });
 
-router.post("/notify/test", auth, async (req, res) => {
+router.post(["/notify/test", "/test", "/send-test"], auth, async (req, res) => {
   if (!canManageWhatsApp(req.user)) return res.status(403).json({ error: "Sem permissao" });
 
   const { phone, text } = req.body || {};
@@ -228,7 +232,19 @@ router.post("/notify/test", auth, async (req, res) => {
 });
 
 async function resolveWebhookTenantId(req) {
-  if (req.params.tenantId) return req.params.tenantId;
+  const requestedTenant =
+    req.params.tenantId ||
+    req.headers["x-tenant-id"] ||
+    req.query.tenantId ||
+    req.query.tenant;
+
+  if (requestedTenant) {
+    const byId = await prisma.tenant.findUnique({ where: { id: String(requestedTenant) }, select: { id: true } }).catch(() => null);
+    if (byId) return byId.id;
+
+    const bySlug = await prisma.tenant.findUnique({ where: { slug: String(requestedTenant) }, select: { id: true } });
+    if (bySlug) return bySlug.id;
+  }
 
   const instanceName = extractInstanceName(req.body);
   if (!instanceName) return null;
