@@ -485,10 +485,10 @@ export default function Pdv() {
         <div className="print-center">*** NAO E DOCUMENTO FISCAL ***</div>
         <hr />
         <div>{printOrder?.customerName || customerName || "Nao informado"}</div>
-        <div>{printOrder?.customerPhone || customerPhone || "-"}</div>
-        <div>{printOrder?.customerAddress || customerAddress || "-"}</div>
-        <div>{printOrder?.customerReference || customerReference || "-"}</div>
-        <div>{printOrder?.customerNotes || customerNotes || "-"}</div>
+        {printOrder?.customerPhone || customerPhone ? <div>{printOrder?.customerPhone || customerPhone}</div> : null}
+        {printOrder?.customerAddress || customerAddress ? <div>{printOrder?.customerAddress || customerAddress}</div> : null}
+        {printOrder?.customerReference || customerReference ? <div>{printOrder?.customerReference || customerReference}</div> : null}
+        {printOrder?.customerNotes || customerNotes ? <div>{printOrder?.customerNotes || customerNotes}</div> : null}
         <div>Comanda: {printOrder?.comanda || comanda || "-"}</div>
         <div>Entregador: {printOrder?.deliveryPerson || deliveryPerson || "-"}</div>
         <div className="print-center">(Pedido N.: {(printOrder?.orderId || cartId) ? String(printOrder?.orderId || cartId).slice(0, 8) : "--"})</div>

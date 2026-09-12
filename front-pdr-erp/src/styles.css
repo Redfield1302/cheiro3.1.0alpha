@@ -1482,7 +1482,7 @@ a { color: inherit; text-decoration: none; }
 @media print {
   @page {
     size: 80mm auto;
-    margin: 4mm;
+    margin: 2mm;
   }
 
   body {
@@ -1520,22 +1520,45 @@ a { color: inherit; text-decoration: none; }
     visibility: visible !important;
     position: absolute !important;
     inset: 0 auto auto 0 !important;
-    width: 72mm !important;
-    max-width: 72mm !important;
+    width: 68mm !important;
+    max-width: 68mm !important;
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
     border: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
   }
 
   body.ticket-printing .print-only * {
     visibility: visible !important;
   }
 
+  body.ticket-printing .print-ticket-title {
+    font-size: 10px !important;
+    margin-bottom: 3px !important;
+  }
+
+  body.ticket-printing .print-head,
+  body.ticket-printing .print-line-3 {
+    grid-template-columns: 1fr 42px 42px !important;
+    gap: 4px !important;
+  }
+
+  body.ticket-printing .print-line {
+    gap: 6px !important;
+  }
+
+  body.ticket-printing .print-modifier-line,
+  body.ticket-printing .print-notes-line {
+    padding-left: 6px !important;
+    font-size: 9px !important;
+  }
+
   .print-ticket hr {
     border: 0;
     border-top: 1px dashed #000;
-    margin: 6px 0;
+    margin: 3px 0;
   }
 }
 
