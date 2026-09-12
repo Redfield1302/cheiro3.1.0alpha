@@ -138,12 +138,16 @@ As rotas exigem autenticacao e isolam os registros pelo tenant. A configuracao d
 - `GET /api/whatsapp/status` (alias compatível)
 - `GET /api/whatsapp/session/qr`
 - `GET /api/whatsapp/qr` (alias compatível)
+- `GET /api/whatsapp/session/webhook`
+- `GET /api/whatsapp/webhook-url` (alias compatível)
 - `POST /api/whatsapp/session/config`
 - `POST /api/whatsapp/config` (alias compatível)
 - `POST /api/whatsapp/session/connect`
 - `POST /api/whatsapp/connect` (alias compatível)
 - `POST /api/whatsapp/session/disconnect`
 - `POST /api/whatsapp/disconnect` (alias compatível)
+- `POST /api/whatsapp/session/webhook`
+- `POST /api/whatsapp/webhook/config` (configura o webhook na Evolution API)
 - `POST /api/whatsapp/notify/test`
 - `POST /api/whatsapp/test` e `/api/whatsapp/send-test` (aliases compatíveis)
 - `POST /api/whatsapp/webhook`
@@ -153,3 +157,4 @@ As rotas exigem autenticacao e isolam os registros pelo tenant. A configuracao d
 
 - Algumas rotas tratam `P1001` com `503`, mas nem todas tem middleware async/global para erros de Prisma.
 - Integracao WhatsApp depende de variaveis da Evolution API e de Prisma Client atualizado.
+- Na VPS, defina `WHATSAPP_WEBHOOK_BASE_URL` ou `APP_BASE_URL` com a URL publica HTTPS da API. O endpoint gerado sera `/api/whatsapp/webhook/:tenantId`.

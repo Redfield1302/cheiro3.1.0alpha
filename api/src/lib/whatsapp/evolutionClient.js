@@ -86,16 +86,11 @@ async function createOrConnectInstance(instance, { webhookUrl }) {
     bodyFactory: () => ({
       instanceName,
       qrcode: true,
-      integration: "WHATSAPP-BAILEYS",
-      webhook: webhookUrl
-        ? {
-            url: webhookUrl,
-            byEvents: false,
-            events: ["MESSAGES_UPSERT", "CONNECTION_UPDATE"]
-          }
-        : undefined
+      integration: "WHATSAPP-BAILEYS"
     })
   }).catch(() => null);
+
+  if (webhookUrl) await setWebhook(instance, { webhookUrl });
 
   return tryRequestPaths(instance, {
     method: "GET",
@@ -105,6 +100,47 @@ async function createOrConnectInstance(instance, { webhookUrl }) {
       `/instance/qrcode/${instanceName}`
     ]
   });
+}
+
+async function setWebhook(instance, { webhookUrl }) {
+  const instanceName = instance.instanceName;
+  const configuredPath = process.env.EVOLUTION_WEBHOOK_PATH || "/webhook/set/{instanceName}";
+  const path = interpolatePath(configuredPath, instanceName);
+  const events = ["QRCODE_UPDATED", "MESSAGES_UPSERT", "CONNECTION_UPDATE"];
+
+  try {
+    return await requestEvolution(instance, {
+      method: "POST",
+      path,
+      body: {
+        enabled: true,
+        url: webhookUrl,
+        webhookByEvents: false,
+        webhookBase64: false,
+        events
+      }
+    });
+  } catch (camelError) {
+    try {
+      return await requestEvolution(instance, {
+        method: "POST",
+        path,
+        body: {
+          enabled: true,
+          url: webhookUrl,
+          webhook_by_events: false,
+          webhook_base64: false,
+          events
+        }
+      });
+    } catch (snakeError) {
+      const error = new Error(`Falha ao configurar webhook na Evolution API: ${snakeError.message}`);
+      error.code = "WA_WEBHOOK_CONFIG_ERROR";
+      error.cause = camelError;
+      error.payload = snakeError.payload;
+      throw error;
+    }
+  }
 }
 
 async function disconnectInstance(instance) {
@@ -150,5 +186,6 @@ async function sendTextMessage(instance, { phone, text }) {
 module.exports = {
   createOrConnectInstance,
   disconnectInstance,
+  setWebhook,
   sendTextMessage
 };

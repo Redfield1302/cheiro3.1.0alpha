@@ -5,7 +5,9 @@ import { Button } from "../components/ui/Button.jsx";
 import { Input } from "../components/ui/Input.jsx";
 import {
   connectWhatsappSession,
+  configureWhatsappWebhook,
   disconnectWhatsappSession,
+  getWhatsappWebhook,
   getWhatsappQr,
   getWhatsappSession,
   saveWhatsappSessionConfig,
@@ -43,6 +45,7 @@ export default function WhatsappSettings() {
   const [webhookSecret, setWebhookSecret] = useState("");
   const [botEnabled, setBotEnabled] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [webhookUrl, setWebhookUrl] = useState("");
 
   const [testPhone, setTestPhone] = useState("");
   const [testText, setTestText] = useState("Teste de integracao WhatsApp");
@@ -67,6 +70,8 @@ export default function WhatsappSettings() {
 
       const qrData = await getWhatsappQr().catch(() => null);
       setQrCodeBase64(String(qrData?.qrCodeBase64 || ""));
+      const webhookData = await getWhatsappWebhook().catch(() => null);
+      setWebhookUrl(String(webhookData?.url || ""));
     } catch (e) {
       setErr(e.message);
     } finally {
@@ -129,6 +134,19 @@ export default function WhatsappSettings() {
       await disconnectWhatsappSession();
       toast.success("Instancia desconectada");
       await refresh();
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function onConfigureWebhook() {
+    try {
+      setSaving(true);
+      const result = await configureWhatsappWebhook();
+      setWebhookUrl(String(result?.url || ""));
+      toast.success("Webhook configurado na Evolution API");
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -220,6 +238,14 @@ export default function WhatsappSettings() {
               <Button onClick={onConnect} disabled={saving || !hasSession}>Conectar QR</Button>
               <Button onClick={onDisconnect} disabled={saving || !hasSession}>Desconectar</Button>
               <Button variant="ghost" onClick={() => refresh()}>Atualizar</Button>
+            </div>
+            <label className="wa-field">
+              <span>URL do webhook</span>
+              <Input readOnly value={webhookUrl} placeholder="Configure WHATSAPP_WEBHOOK_BASE_URL na VPS" />
+              <small className="muted">A Evolution API deve conseguir acessar esta URL publicamente por HTTPS.</small>
+            </label>
+            <div className="inline wa-actions">
+              <Button onClick={onConfigureWebhook} disabled={saving || !hasSession}>Configurar webhook na Evolution</Button>
             </div>
           </div>
         </Card>

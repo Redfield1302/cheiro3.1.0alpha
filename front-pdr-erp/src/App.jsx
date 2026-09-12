@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import LandingPage from "./pages/LandingPage.jsx";
 import DeliveryLogin from "./pages/DeliveryLogin.jsx";
 import DeliveryBoard from "./pages/DeliveryBoard.jsx";
 import Pdv from "./pages/Pdv.jsx";
@@ -39,6 +40,7 @@ export default function App() {
     <ToastProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/landing" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/delivery/login" element={<DeliveryLogin />} />

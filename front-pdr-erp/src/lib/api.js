@@ -134,9 +134,11 @@ export const updateDeliveryAgent = (id, body) =>
 
 export const getWhatsappSession = () => req("/api/whatsapp/session");
 export const getWhatsappQr = () => req("/api/whatsapp/session/qr");
+export const getWhatsappWebhook = () => req("/api/whatsapp/session/webhook");
 export const saveWhatsappSessionConfig = (body) =>
   req("/api/whatsapp/session/config", { method: "POST", body: JSON.stringify(body) });
 export const connectWhatsappSession = () => req("/api/whatsapp/session/connect", { method: "POST" });
+export const configureWhatsappWebhook = () => req("/api/whatsapp/session/webhook", { method: "POST" });
 export const disconnectWhatsappSession = () => req("/api/whatsapp/session/disconnect", { method: "POST" });
 export const sendWhatsappTest = (body) =>
   req("/api/whatsapp/notify/test", { method: "POST", body: JSON.stringify(body) });

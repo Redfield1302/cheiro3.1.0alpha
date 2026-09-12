@@ -2,7 +2,7 @@ const express = require("express");
 const { WhatsAppSessionStatus } = require("@prisma/client");
 const { auth } = require("../middlewares/auth");
 const { prisma } = require("../../lib/prisma");
-const { createOrConnectInstance, disconnectInstance } = require("../../lib/whatsapp/evolutionClient");
+const { createOrConnectInstance, disconnectInstance, setWebhook } = require("../../lib/whatsapp/evolutionClient");
 const {
   extractInstanceName,
   extractQrCode,
@@ -50,6 +50,16 @@ function buildWebhookUrl(tenantId) {
   return `${base}/api/whatsapp/webhook/${tenantId}`;
 }
 
+function requireWebhookUrl(tenantId) {
+  const url = buildWebhookUrl(tenantId);
+  if (!url) {
+    const error = new Error("Defina WHATSAPP_WEBHOOK_BASE_URL ou APP_BASE_URL na API da VPS");
+    error.status = 400;
+    throw error;
+  }
+  return url;
+}
+
 router.get(["/", "/health"], (req, res) => {
   return res.json({ ok: true, module: "whatsapp", status: "available" });
 });
@@ -84,6 +94,15 @@ router.get(["/session/qr", "/qr"], auth, async (req, res) => {
 
   if (!instance) return res.status(404).json({ error: "Instancia WhatsApp nao configurada" });
   return res.json(instance);
+});
+
+router.get(["/session/webhook", "/webhook-url"], auth, async (req, res) => {
+  try {
+    const url = requireWebhookUrl(req.user.tenantId);
+    return res.json({ url, tenantId: req.user.tenantId, configured: true });
+  } catch (error) {
+    return res.status(error.status || 500).json({ error: error.message });
+  }
 });
 
 router.post(["/session/config", "/config"], auth, async (req, res) => {
@@ -184,7 +203,27 @@ router.post(["/session/connect", "/connect"], auth, async (req, res) => {
       }
     });
 
-    return res.status(502).json({ error: error?.message || "Falha ao conectar na Evolution API" });
+    return res.status(502).json({
+      error: error?.message || "Falha ao conectar na Evolution API",
+      providerStatus: error?.status || null,
+      provider: error?.payload || null,
+      webhookUrl: buildWebhookUrl(req.user.tenantId)
+    });
+  }
+});
+
+router.post(["/session/webhook", "/webhook/config"], auth, async (req, res) => {
+  if (!canManageWhatsApp(req.user)) return res.status(403).json({ error: "Sem permissao" });
+
+  const instance = await prisma.whatsAppInstance.findUnique({ where: { tenantId: req.user.tenantId } });
+  if (!instance) return res.status(404).json({ error: "Configure a instancia WhatsApp antes do webhook" });
+
+  try {
+    const url = requireWebhookUrl(req.user.tenantId);
+    await setWebhook(instance, { webhookUrl: url });
+    return res.json({ ok: true, url, instanceName: instance.instanceName });
+  } catch (error) {
+    return res.status(error.status || 502).json({ error: error.message, provider: error.payload || null });
   }
 });
 
