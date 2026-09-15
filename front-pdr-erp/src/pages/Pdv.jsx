@@ -14,6 +14,18 @@ const MODES = [
   { id: "BALCAO", label: "Venda Balcao" }
 ];
 
+const PRINT_PAPER_STORAGE_KEY = "cg_pdv_print_paper";
+const PRINT_PAPER_OPTIONS = [
+  { id: "AUTO", label: "Auto" },
+  { id: "56", label: "56mm" },
+  { id: "80", label: "80mm" }
+];
+const PRINT_PAPER_SIZES = {
+  AUTO: { page: "56mm", className: "ticket-paper-56" },
+  56: { page: "56mm", className: "ticket-paper-56" },
+  80: { page: "80mm", className: "ticket-paper-80" }
+};
+
 export default function Pdv() {
   const toast = useToast();
   const searchRef = useRef(null);
@@ -54,6 +66,7 @@ export default function Pdv() {
   const [billingSubmitting, setBillingSubmitting] = useState(false);
   const [tenantCheckout, setTenantCheckout] = useState({ pixKey: "", deliveryFee: 0, cardFeePercent: 0 });
   const [printOrder, setPrintOrder] = useState(null);
+  const [printPaper, setPrintPaper] = useState(() => localStorage.getItem(PRINT_PAPER_STORAGE_KEY) || "AUTO");
 
   const subtotal = Number(cart?.subtotal || 0);
   const total = Number(cart?.total || 0);
@@ -113,11 +126,18 @@ export default function Pdv() {
   useEffect(() => {
     const clearPrintOrder = () => {
       setPrintOrder(null);
-      document.body.classList.remove("ticket-printing");
+      document.body.classList.remove("ticket-printing", "ticket-paper-56", "ticket-paper-80");
+      document.getElementById("pdv-print-page-size")?.remove();
     };
     window.addEventListener("afterprint", clearPrintOrder);
     return () => window.removeEventListener("afterprint", clearPrintOrder);
   }, []);
+
+  function updatePrintPaper(nextPaper) {
+    const normalized = PRINT_PAPER_SIZES[nextPaper] ? nextPaper : "AUTO";
+    setPrintPaper(normalized);
+    localStorage.setItem(PRINT_PAPER_STORAGE_KEY, normalized);
+  }
 
   const filtered = products.filter((p) => {
     const byCat = catId === "ALL" ? true : p.categoryId === catId;
@@ -259,8 +279,14 @@ export default function Pdv() {
   }
 
   function openPrintDialog(order) {
+    const paper = PRINT_PAPER_SIZES[printPaper] || PRINT_PAPER_SIZES.AUTO;
+    document.getElementById("pdv-print-page-size")?.remove();
+    const style = document.createElement("style");
+    style.id = "pdv-print-page-size";
+    style.textContent = `@media print { @page { size: ${paper.page} auto; margin: 2mm; } }`;
+    document.head.appendChild(style);
     setPrintOrder(order);
-    document.body.classList.add("ticket-printing");
+    document.body.classList.add("ticket-printing", paper.className);
     setTimeout(() => window.print(), 120);
   }
 
@@ -475,6 +501,14 @@ export default function Pdv() {
               <button className="btn" onClick={() => toast.success("Comanda enviada para cozinha")} disabled={!cart?.items?.length}>enviar cozinha</button>
               <button className="btn btn-primary" onClick={openBilling} disabled={!cart?.items?.length}>Faturar</button>
             </div>
+            <label className="pdv-print-paper-select">
+              <span>Papel</span>
+              <select className="select" value={printPaper} onChange={(e) => updatePrintPaper(e.target.value)}>
+                {PRINT_PAPER_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </select>
+            </label>
           </section>
         </div>
       </Modal>

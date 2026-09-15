@@ -1143,6 +1143,22 @@ a { color: inherit; text-decoration: none; }
   gap: 6px;
 }
 
+.pdv-print-paper-select {
+  display: grid;
+  grid-template-columns: auto minmax(92px, 120px);
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  color: #5d4c53;
+}
+
+.pdv-print-paper-select .select {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
 .pdv-checkout-modal {
   display: grid;
   gap: 10px;
@@ -1520,14 +1536,30 @@ a { color: inherit; text-decoration: none; }
     visibility: visible !important;
     position: absolute !important;
     inset: 0 auto auto 0 !important;
-    width: 68mm !important;
-    max-width: 68mm !important;
+    width: var(--ticket-print-width, 50mm) !important;
+    max-width: var(--ticket-print-width, 50mm) !important;
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
     border: 0 !important;
-    font-size: 10px !important;
+    font-size: var(--ticket-print-font, 11px) !important;
     line-height: 1.15 !important;
+  }
+
+  body.ticket-paper-56 {
+    --ticket-print-width: 50mm;
+    --ticket-print-font: 11px;
+    --ticket-value-col: 10mm;
+    --ticket-total-col: 11mm;
+    --ticket-col-gap: 1.5mm;
+  }
+
+  body.ticket-paper-80 {
+    --ticket-print-width: 72mm;
+    --ticket-print-font: 11.5px;
+    --ticket-value-col: 14mm;
+    --ticket-total-col: 15mm;
+    --ticket-col-gap: 2mm;
   }
 
   body.ticket-printing .print-only * {
@@ -1535,14 +1567,14 @@ a { color: inherit; text-decoration: none; }
   }
 
   body.ticket-printing .print-ticket-title {
-    font-size: 10px !important;
+    font-size: var(--ticket-print-font, 11px) !important;
     margin-bottom: 3px !important;
   }
 
   body.ticket-printing .print-head,
   body.ticket-printing .print-line-3 {
-    grid-template-columns: 1fr 42px 42px !important;
-    gap: 4px !important;
+    grid-template-columns: minmax(0, 1fr) var(--ticket-value-col, 10mm) var(--ticket-total-col, 11mm) !important;
+    gap: var(--ticket-col-gap, 1.5mm) !important;
   }
 
   body.ticket-printing .print-line {
