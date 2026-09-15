@@ -1,0 +1,18 @@
+{
+  "name": "cheiro-print-client",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cliente local de impressao para Cheiro Gestor",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "bin": {
+    "cheiro-print-client": "src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

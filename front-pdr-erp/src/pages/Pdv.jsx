@@ -25,6 +25,7 @@ const PRINT_PAPER_SIZES = {
   56: { page: "56mm", className: "ticket-paper-56" },
   80: { page: "80mm", className: "ticket-paper-80" }
 };
+const LOCAL_PRINT_CLIENT_URL = "http://127.0.0.1:49731/print";
 
 export default function Pdv() {
   const toast = useToast();
@@ -278,7 +279,17 @@ export default function Pdv() {
     openPrintDialog(buildPrintOrder());
   }
 
-  function openPrintDialog(order) {
+  async function tryLocalPrint(order) {
+    const paper = printPaper === "80" ? "80" : "56";
+    const response = await fetch(LOCAL_PRINT_CLIENT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket: order, paper })
+    });
+    if (!response.ok) throw new Error("Cliente de impressao local recusou a comanda");
+  }
+
+  function openBrowserPrint(order) {
     const paper = PRINT_PAPER_SIZES[printPaper] || PRINT_PAPER_SIZES.AUTO;
     document.getElementById("pdv-print-page-size")?.remove();
     const style = document.createElement("style");
@@ -288,6 +299,15 @@ export default function Pdv() {
     setPrintOrder(order);
     document.body.classList.add("ticket-printing", paper.className);
     setTimeout(() => window.print(), 120);
+  }
+
+  async function openPrintDialog(order) {
+    try {
+      await tryLocalPrint(order);
+      toast.success("Comanda enviada para a impressora local");
+    } catch {
+      openBrowserPrint(order);
+    }
   }
 
   async function finalizeSale() {

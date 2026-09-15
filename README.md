@@ -38,6 +38,28 @@ npm install
 npm run dev
 ```
 
+## Cliente local de impressao
+
+Para impressao automatica em impressora termica no Windows/Linux, instale o cliente local em `print-client`.
+
+Windows:
+
+```bat
+cd print-client
+install-windows.cmd
+npm.cmd start
+```
+
+Linux:
+
+```bash
+cd print-client
+chmod +x install-linux.sh
+./install-linux.sh
+```
+
+O PDV tenta enviar a comanda para `http://127.0.0.1:49731/print`. Se o cliente nao estiver rodando, usa a impressao normal do navegador como fallback.
+
 ## Rodar com Docker
 
 Na raiz:
